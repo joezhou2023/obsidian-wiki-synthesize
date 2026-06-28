@@ -1,0 +1,10 @@
+{
+  "id": "wiki-synthesize",
+  "name": "Wiki Synthesize",
+  "version": "1.0.0",
+  "minAppVersion": "0.15.0",
+  "description": "AI-powered knowledge management for Obsidian. BM25 retrieval + LLM synthesis + auto-indexing with RAG pipeline.",
+  "author": "YunBao",
+  "isDesktopOnly": true,
+  "fundingUrl": ""
+}
