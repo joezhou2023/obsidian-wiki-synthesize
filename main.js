@@ -213,6 +213,25 @@ class WikiSynthesizePlugin extends Plugin {
         '--save'
       ]);
 
+    const openSavedFile = (result) => {
+      // Parse python output for "-> wiki/questions/slug.md" pattern
+      const m = /->\s+(wiki\/questions\/[\w\-]+\.md)/.exec(result.stdout || '');
+      if (m) {
+        const relPath = m[1];
+        try {
+          this.app.workspace.openLinkText(relPath.replace(/\.md$/, ''), '', true);
+        } catch (_) {
+          // fallback: try vault root path
+          try {
+            const abs = path.join(this.vaultRoot, relPath);
+            this.app.vault.adapter.exists(relPath).then(exists => {
+              if (exists) this.app.workspace.openLinkText(relPath.replace(/\.md$/, ''), '', true);
+            });
+          } catch (_2) {}
+        }
+      }
+    };
+
     const handleSynthesize = async () => {
       const question = getQuestion();
       console.debug('[wiki-synth] getQuestion result:', question ? `"${question.slice(0,40)}..."` : 'EMPTY');
@@ -227,7 +246,8 @@ class WikiSynthesizePlugin extends Plugin {
           try { await runPrepRetrieval(); }
           catch (prepErr) { console.warn('[wiki-synth] prep failed:', prepErr.message); new Notice('跳过检索直接合成'); }
         }
-        await runSynthesize(question);
+        const result = await runSynthesize(question);
+        openSavedFile(result);
         new Notice('完成：已生成/更新 wiki/questions');
       } catch (e) {
         console.error(e);
@@ -333,7 +353,8 @@ class WikiSynthesizePlugin extends Plugin {
               try { await runPrepRetrieval(); }
               catch (prepErr) { console.warn('[wiki-synth] prep failed:', prepErr.message); new Notice('跳过检索直接合成'); }
             }
-            await runSynthesize(capturedSel);
+            const res = await runSynthesize(capturedSel);
+            openSavedFile(res);
             new Notice('完成：已生成/更新 wiki/questions');
           } catch (e) {
             console.error(e);
@@ -366,7 +387,8 @@ class WikiSynthesizePlugin extends Plugin {
               try { await runPrepRetrieval(); }
               catch (prepErr) { console.warn('[wiki-synth] prep failed:', prepErr.message); new Notice('跳过检索直接合成'); }
             }
-            await runSynthesize(question);
+            const res = await runSynthesize(question);
+            openSavedFile(res);
             new Notice('完成：已生成/更新 wiki/questions');
           } catch (e) {
             console.error(e);
